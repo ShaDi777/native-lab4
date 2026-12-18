@@ -211,3 +211,31 @@ calculate(2, 3.5, 4.0f) = 16.0
 - [Linker](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/foreign/Linker.html)
 - [MethodHandle](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/lang/invoke/MethodHandle.html)
 - [Java Native Access (JNA)](https://github.com/java-native-access/jna)
+
+## Решение
+
+### Публичный API
+
+- `Native.load(String libraryName, Class<T> libraryType)` - загружает динамическую библиотеку и возвращает реализацию интерфейса. Каждый метод интерфейса автоматически связывается с нативной функцией.
+- `@NativeName("имя_функции")` — аннотация для явного указания имени нативной функции; без неё используется имя Java-метода.
+
+```java
+MathLibrary math = Native.load("libm.so.6", MathLibrary.class);
+math.sqrt(16); // 4.0
+```
+
+### Как работает
+
+1. `SymbolLookup.libraryLookup` загружает библиотеку по имени.
+2. Каждый метод интерфейса связывается через `Linker.downcallHandle` с сигнатурой `FunctionDescriptor` с нужными типами.
+3. `Proxy.newProxyInstance` создаёт реализацию интерфейса, `InvocationHandler` вызывает `MethodHandle.invokeWithArguments`.
+
+Аргументы `String` передаются как `const char *`: перед вызовом строка кодируется в UTF-8 и размещается в арене `Arena.allocateFrom` с завершающим нулевым байтом, после вызова арена закрывается.
+
+Все функции связываются при вызове `Native.load`, поэтому ошибки (библиотека не загружается, функция отсутствует, неподдерживаемый тип) выбрасываются сразу.
+
+### Ограничения
+
+- Поддерживаются только типы из таблицы
+- Строки только ASCII без нулевых символов; возврат строк из нативных функций не поддерживается
+- Соответствие Java-сигнатуры фактической сигнатуре нативной функции не проверяется
