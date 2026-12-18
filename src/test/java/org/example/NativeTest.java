@@ -37,6 +37,9 @@ class NativeTest {
 
         @NativeName("read_value")
         int read();
+
+        @NativeName("ascii_length")
+        long length(String text);
     }
 
     private static String systemLibrary() {
@@ -99,6 +102,22 @@ class NativeTest {
         assertEquals(7, lib.read());
         lib.store(-3);
         assertEquals(-3, lib.read());
+    }
+
+    @Test
+    void stringArguments() {
+        ExampleLibrary lib = Native.load(EXAMPLE_LIBRARY, ExampleLibrary.class);
+
+        assertEquals(5L, lib.length("Hello"));
+        assertEquals(0L, lib.length(""));
+    }
+
+    @Test
+    void invalidStringsRejected() {
+        ExampleLibrary lib = Native.load(EXAMPLE_LIBRARY, ExampleLibrary.class);
+
+        assertThrows(IllegalArgumentException.class, () -> lib.length("a\u0000b"));
+        assertThrows(IllegalArgumentException.class, () -> lib.length("привет"));
     }
 
     @Test

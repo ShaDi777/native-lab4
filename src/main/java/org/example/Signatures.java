@@ -5,6 +5,7 @@ import java.lang.foreign.MemoryLayout;
 import java.lang.reflect.Method;
 import java.util.Arrays;
 
+import static java.lang.foreign.ValueLayout.ADDRESS;
 import static java.lang.foreign.ValueLayout.JAVA_DOUBLE;
 import static java.lang.foreign.ValueLayout.JAVA_FLOAT;
 import static java.lang.foreign.ValueLayout.JAVA_INT;
@@ -26,9 +27,10 @@ public class Signatures {
     private static MemoryLayout layoutOf(Class<?> type) {
         return switch (type.getName()) {
             case "int" -> JAVA_INT;
-            case "long" -> JAVA_LONG;
+            case "long" -> JAVA_LONG; // Linker.nativeLinker().canonicalLayouts().get("size_t")
             case "float" -> JAVA_FLOAT;
             case "double" -> JAVA_DOUBLE;
+            case "java.lang.String" -> ADDRESS;
             case "void" -> null;
             default -> throw new IllegalArgumentException("Неподдерживаемый тип: " + type.getName());
         };

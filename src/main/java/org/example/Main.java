@@ -14,6 +14,9 @@ public class Main {
 
         @NativeName("read_value")
         int read();
+
+        @NativeName("ascii_length")
+        long asciiLength(String text);
     }
 
     public static void main(String[] args) {
@@ -25,5 +28,8 @@ public class Main {
 
         System.out.println("store_value(123)"); lib.store(123);
         System.out.println("read_value() = " + lib.read());
+
+        System.out.println("ascii_length(\"Hello\") = " + lib.asciiLength("Hello"));
+        System.out.println("ascii_length(\"\") = " + lib.asciiLength(""));
     }
 }
